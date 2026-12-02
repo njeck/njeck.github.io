@@ -1,0 +1,29 @@
+/* AfriYield Phase 2 — responsive refinements and secure account UI */
+:root{--ay-ink:#092a2c;--ay-lime:#d9f57d;--ay-line:#dfe8e4}
+body{background:linear-gradient(180deg,#f5f8f4 0%,#edf3f0 100%)}
+.sidebar{box-shadow:6px 0 28px #05192012}
+.brand .mark{box-shadow:0 3px 16px #d8fb7150}
+.hero{box-shadow:0 16px 36px #0c2a2b14}
+.hero::after{content:"";height:220px;width:220px;border:1px solid #a2e68c22;border-radius:50%;position:absolute;right:24%;top:-130px;pointer-events:none}
+.panel,.stat-card{box-shadow:0 4px 20px #123d3210;transition:box-shadow .15s,transform .15s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 26px #123d3215}
+.btn:active{transform:scale(.985)}
+#localeSwitcher,#accountButton{border:1px solid #d8e5dc;background:#fff;border-radius:10px;padding:9px 13px;font-weight:800;font-size:.78rem;color:#264b3b;white-space:nowrap}
+#localeSwitcher:hover,#accountButton:hover{background:#edf7e4}
+#localeSwitcher{letter-spacing:.03em}
+#accountButton{display:flex;gap:6px;align-items:center;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+#accountButton::before{content:"◉";font-size:.85rem}
+.account-dialog{max-width:505px}
+.account-tabs{display:flex;gap:7px;background:#f1f5f1;padding:5px;border-radius:13px;margin:17px 0}
+.account-tabs button{flex:1;background:transparent;border:0;padding:12px 10px;border-radius:10px;font-weight:760;color:#6a7a75}
+.account-tabs button[aria-selected="true"]{background:white;box-shadow:0 3px 10px #14261e10;color:#1c5136}
+.account-note{border-radius:12px;padding:12px 14px;background:#f2f7ec;color:#53684a;font-size:.8rem;line-height:1.6}
+.account-feedback{min-height:22px;font-size:.82rem;margin:12px 0;color:#355e46;line-height:1.6}
+.account-feedback.error{color:#b13f3f}
+.account-pill{font-size:.72rem;border-radius:14px;padding:5px 9px;background:#eaf5e7;color:#386d45}
+.account-dialog .field{margin-bottom:13px}
+.account-dialog .btn{width:100%}
+#accountLoggedIn[hidden],#accountForms[hidden],#accountProviderNotice[hidden]{display:none!important}
+#accountEmail{overflow-wrap:anywhere}
+@media(max-width:830px){.topbar{flex-wrap:wrap}.topright{gap:7px}.hero{border-radius:19px}}
+@media(max-width:520px){.welcome{max-width:160px;font-size:.75rem!important}.welcome span{font-size:.66rem!important}.topright{gap:6px}#accountButton,#localeSwitcher{padding:8px;font-size:.69rem}.section-header{align-items:flex-start;flex-wrap:wrap}.section-header .actions{gap:6px}.hero h1{font-size:clamp(1.9rem,9vw,2.3rem)}.dialog{padding:19px}}
