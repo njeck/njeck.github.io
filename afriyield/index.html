@@ -17,6 +17,7 @@
     @media(max-width:520px){.topbar{margin-bottom:20px}.tag{font-size:.66rem}.topright .initials{display:none}.hero{min-height:auto;padding:28px}.hero h1{font-size:2.25rem}.stat-grid{gap:9px}.stat-card{padding:15px}.stat-card .value{font-size:1.23rem}.stat-card .hint{font-size:.67rem}.panel{padding:19px}.lessons{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.result-grid{grid-template-columns:1fr 1fr}.result-box{padding:12px}.result-box .v{font-size:1.04rem}.nav button .nav-text{display:none}.nav button{padding:10px 13px}.nav-icon{font-size:20px}.sidebar{justify-content:space-between}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
+  <link rel="stylesheet" href="./phase2.css">
 </head>
 <body>
 <div class="app">
@@ -34,7 +35,7 @@
   <main>
     <header class="topbar">
       <div class="welcome">Welcome to your investment lab<span class="muted">Built for curious African investors</span></div>
-      <div class="topright"><span class="tag"><span class="dot"></span> Manual data · Not live</span><span class="initials">AY</span></div>
+      <div class="topright"><button id="localeSwitcher" type="button" aria-label="Passer en français">FR</button><button id="accountButton" type="button" aria-haspopup="dialog">Sign in</button><span class="tag"><span class="dot"></span> Manual data · Not live</span><span class="initials">AY</span></div>
     </header>
 
     <section id="overview" class="view">
@@ -136,6 +137,42 @@
   </main>
 </div>
 <dialog id="holdingDialog" class="dialog" aria-labelledby="dialogTitle"><form id="holdingForm"><h2 id="dialogTitle">Add holding</h2><p class="small muted">Only enter amounts you are comfortable storing on this device.</p><input id="hId" type="hidden"><div class="form-grid"><div class="field"><label for="hSymbol">Ticker / symbol</label><input id="hSymbol" required maxlength="15" placeholder="DANGREF"></div><div class="field"><label for="hName">Company name</label><input id="hName" required maxlength="70" placeholder="Company"></div><div class="field"><label for="hCurrency">Currency</label><select id="hCurrency"><option>NGN</option><option>XAF</option><option>USD</option><option>GHS</option><option>KES</option></select></div><div class="field"><label for="hQty">Shares owned</label><input id="hQty" type="number" min="0.000001" max="1000000000" step="any" required></div><div class="field"><label for="hCost">Cost per share</label><input id="hCost" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="hCurrent">Reference price per share</label><input id="hCurrent" type="number" min="0" max="1000000000000" step="any" required></div></div><div class="dialog-actions"><button class="btn btn-light" type="button" id="cancelHolding">Cancel</button><button class="btn btn-dark" type="submit">Save holding</button></div></form></dialog>
+
+<dialog id="accountDialog" class="dialog account-dialog" aria-labelledby="accountTitle">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px">
+    <h2 id="accountTitle" style="margin:0">Secure account</h2>
+    <button id="accountClose" class="icon-button" type="button">Close</button>
+  </div>
+  <p class="small muted" style="margin-top:10px">Registration requires a configured authentication service. Calculators remain available without an account.</p>
+  <div id="accountProviderNotice" class="account-note" role="status">
+    <strong>Account registration is not activated yet.</strong>
+    <div style="margin-top:6px">Configure Supabase Auth in the public config to enable secure sign-up. No passwords are stored by this website.</div>
+  </div>
+  <div id="accountForms" hidden>
+    <div class="account-tabs" role="tablist" aria-label="Account access">
+      <button type="button" id="accountSignInTab" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="accountSignUpTab" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form id="accountForm">
+      <div class="field"><label for="accountLoginEmail">Email address</label><input id="accountLoginEmail" type="email" autocomplete="email" maxlength="254" required></div>
+      <div class="field"><label for="accountPassword">Password</label><input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div>
+      <p class="small muted">Use at least 10 characters.</p>
+      <button type="submit" class="btn btn-dark" id="accountSubmit">Log in</button>
+    </form>
+  </div>
+  <div id="accountLoggedIn" hidden>
+    <p class="account-note">Your account is connected to the authentication provider. Portfolio sync is not yet enabled.</p>
+    <p><span class="account-pill">Connected as</span> <strong id="accountEmail"></strong></p>
+    <div class="divider"></div>
+    <p class="small muted">Your portfolio is always saved in this browser. You can also explicitly back up or restore it using your own account when database setup is complete.</p>
+    <div class="actions" style="margin:12px 0">
+      <button class="btn btn-dark" type="button" id="cloudSave">Save portfolio to account</button>
+      <button class="btn btn-light" type="button" id="cloudLoad">Load saved portfolio</button>
+    </div>
+    <button class="btn btn-danger" type="button" id="accountLogout" style="margin-top:8px">Log out</button>
+  </div>
+  <div id="accountFeedback" class="account-feedback" aria-live="polite"></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 (function(){
@@ -160,6 +197,11 @@
   function convert(amount,from,to){return toUSD(amount,from)*positiveRate(to)}
   function validHolding(h){return h&&typeof h.id==="string"&&typeof h.name==="string"&&typeof h.symbol==="string"&&currencies.includes(h.currency)&&Number.isFinite(Number(h.qty))&&Number(h.qty)>0&&Number.isFinite(Number(h.cost))&&Number(h.cost)>=0&&Number.isFinite(Number(h.current))&&Number(h.current)>=0}
   holdings=holdings.filter(validHolding).slice(0,100);
+  // Public integration surface for opt-in, authenticated cloud backup.
+  window.AfriYieldPortfolio={
+    list:function(){return holdings.map(function(h){return Object.assign({},h)})},
+    replace:function(items){if(!Array.isArray(items)||items.length>100||!items.every(validHolding)){throw Error("Invalid portfolio data")}holdings=items.map(function(h){return Object.assign({},h)});if(!save()){throw Error("Unable to save portfolio to browser")}render()}
+  };
   function text(tag,value,className){var node=document.createElement(tag);node.textContent=value;if(className){node.className=className}return node}
   function section(name){document.querySelectorAll(".view").forEach(function(v){v.hidden=v.id!==name});document.querySelectorAll("[data-nav]").forEach(function(n){if(n.tagName==="BUTTON"){n.classList.toggle("active",n.dataset.nav===name);n.setAttribute("aria-current",n.dataset.nav===name?"page":"false")}});location.hash=name;window.scrollTo({top:0,behavior:"instant"})}
   document.querySelectorAll("[data-nav]").forEach(function(n){n.addEventListener("click",function(ev){ev.preventDefault();section(n.dataset.nav)})});
@@ -201,5 +243,8 @@
   el("year").textContent=new Date().getFullYear();render();calculations();fxCalc();growthCalc();
 })();
 </script>
+<script src="./config.js"></script>
+<script src="./i18n.js"></script>
+<script src="./auth.js"></script>
 </body>
 </html>
