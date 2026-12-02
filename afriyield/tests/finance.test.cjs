@@ -66,4 +66,6 @@ test("CSV cells neutralize spreadsheet formula injection",()=>{
  }
  assert.equal(f.csvCell("Acme,\n\"shares\""),"\"Acme,\n\"\"shares\"\"\"");
  assert.equal(f.csvCell(231000),"\"231000\"");
+ assert.equal(f.csvCell(-99000),"\"-99000\"");
+ assert.equal(f.validateHolding({...dangote,qty:true}),false);
 });
