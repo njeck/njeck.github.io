@@ -5,12 +5,16 @@
   const config=window.AFRIYIELD_AUTH_CONFIG||{};
   const $=id=>document.getElementById(id);
   const t=str=>window.AfriYieldI18n?.t(str)||str;
-  let client=null, user=null, mode="signin", working=false, ready=false;
+  let client=null, user=null, mode="signin", working=false, ready=false, recovery=false;
+  function scope(){window.AfriYieldPortfolio?.switchScope(user?.id||null)}
   const feedback=(msg,isError=false)=>{const n=$("accountFeedback");n.textContent=t(msg);n.classList.toggle("error",isError)};
-  const configured=()=>Boolean(
-    typeof config.supabaseUrl==="string" && /^https:\/\//i.test(config.supabaseUrl)
-    && typeof config.supabaseAnonKey==="string" && config.supabaseAnonKey.length>25
-  );
+  const configured=()=>{
+    if(typeof config.supabaseUrl!=="string"||typeof config.supabaseAnonKey!=="string"||config.supabaseAnonKey.length<25)return false;
+    try{
+      const url=new URL(config.supabaseUrl);
+      return url.protocol==="https:"&&url.hostname.endsWith(".supabase.co")&&!url.username&&!url.password&&url.pathname==="/";
+    }catch(e){return false}
+  };
   function ui(){
     $("accountButton").textContent=user?t("My account"):t("Sign in");
     $("accountProviderNotice").hidden=ready;
@@ -21,9 +25,11 @@
     $("accountSignUpTab").setAttribute("aria-selected",String(mode==="signup"));
     $("accountSubmit").textContent=t(mode==="signin"?"Log in":"Create account");
     $("accountPassword").autocomplete=mode==="signup"?"new-password":"current-password";
-    $("accountForm").reset();
+    $("accountRecoveryPanel").hidden=!ready||!recovery;
+    $("accountForgotPassword").hidden=!ready||mode!=="signin";
+  
   }
-  function setMode(next){mode=next;feedback("");ui()}
+  function setMode(next){mode=next;feedback("");$("accountForm").reset();ui()}
   $("accountButton").addEventListener("click",()=>{$("accountDialog").showModal();ui()});
   $("accountClose").addEventListener("click",()=>$("accountDialog").close());
   $("accountSignInTab").addEventListener("click",()=>setMode("signin"));
@@ -48,9 +54,34 @@
     }catch(err){feedback(err.message||"Authentication failed.",true)}
     finally{working=false;$("accountSubmit").disabled=false}
   });
+  $("accountForgotPassword").addEventListener("click",async()=>{
+    if(!client||working)return;
+    const email=$("accountLoginEmail").value.trim();
+    if(!email){feedback("Enter your email address first.",true);return}
+    working=true;
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(error)throw error;
+      feedback("If an account exists, a password reset link will be sent.");
+    }catch(e){feedback(e.message||"Password reset request failed.",true)}
+    finally{working=false}
+  });
+  $("accountNewPasswordForm").addEventListener("submit",async(e)=>{
+    e.preventDefault();if(!client||!recovery||working)return;
+    const password=$("accountNewPassword").value;
+    if(password.length<10){feedback("Password must contain at least 10 characters.",true);return}
+    working=true;
+    try{
+      const {error}=await client.auth.updateUser({password});
+      if(error)throw error;
+      recovery=false;$("accountNewPasswordForm").reset();ui();
+      feedback("Password updated. You can now continue.");
+    }catch(e){feedback(e.message||"Password update failed.",true)}
+    finally{working=false}
+  });
   $("accountLogout").addEventListener("click",async()=>{
     if(!client||working)return;
-    try{const {error}=await client.auth.signOut();if(error)throw error;user=null;ui();feedback("Signed out successfully.")}
+    try{const {error}=await client.auth.signOut();if(error)throw error;user=null;recovery=false;scope();ui();feedback("Signed out successfully.")}
     catch(e){feedback(e.message,true)}
   });
   $("cloudSave").addEventListener("click",async()=>{
@@ -93,8 +124,14 @@
       ready=true;
       const {data,error}=await client.auth.getUser();
       if(!error)user=data.user;
+      scope();
       ui();
-      client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;ui()});
+      client.auth.onAuthStateChange((event,session)=>{
+        user=session?.user||null;
+        if(event==="PASSWORD_RECOVERY")recovery=true;
+        if(event==="SIGNED_OUT")recovery=false;
+        scope();ui();
+      });
     }catch(err){ready=false;ui();feedback("Authentication setup error: "+(err.message||""),true)}
   }
   boot();
