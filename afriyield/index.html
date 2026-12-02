@@ -160,10 +160,18 @@
       <div class="field"><label for="accountPassword">Password</label><input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div>
       <p class="small muted">Use at least 10 characters.</p>
       <button type="submit" class="btn btn-dark" id="accountSubmit">Log in</button>
+      <button type="button" class="icon-button" style="margin-top:12px" id="accountForgotPassword">Forgot password?</button>
+    </form>
+  </div>
+  <div id="accountRecoveryPanel" hidden>
+    <p class="account-note">Enter a new password to complete your account recovery.</p>
+    <form id="accountNewPasswordForm">
+      <div class="field"><label for="accountNewPassword">New password</label><input id="accountNewPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div>
+      <button type="submit" class="btn btn-dark">Update password</button>
     </form>
   </div>
   <div id="accountLoggedIn" hidden>
-    <p class="account-note">Your account is connected to the authentication provider. Portfolio sync is not yet enabled.</p>
+    <p class="account-note">Signed-in portfolios are stored separately on this browser. Choose Save/Load to back up or restore your account portfolio. There is no automatic sync.</p>
     <p><span class="account-pill">Connected as</span> <strong id="accountEmail"></strong></p>
     <div class="divider"></div>
     <p class="small muted">Your portfolio is always saved in this browser. You can also explicitly back up or restore it using your own account when database setup is complete.</p>
