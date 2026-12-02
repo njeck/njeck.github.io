@@ -12,7 +12,8 @@
   const MAX_SHARES=1_000_000_000;
   const MAX_PRICE=1_000_000_000_000;
   function finite(value,label){
-    if(value===null||value===undefined||value==="")throw new RangeError(label+" is required");
+    if((typeof value!=="string"&&typeof value!=="number")
+      ||(typeof value==="string"&&!value.trim()))throw new RangeError(label+" is required");
     const number=Number(value);
     if(!Number.isFinite(number))throw new RangeError(label+" must be finite");
     return number;
@@ -22,15 +23,16 @@
     if(number<min||number>max)throw new RangeError(label+" out of range");
     return number;
   }
+  const isNumeric=value=>((typeof value==="number"||typeof value==="string"&&value.trim()!=="")&&Number.isFinite(Number(value)));
   function validateHolding(item){
     return Boolean(item&&typeof item==="object"
       &&typeof item.id==="string"&&item.id.length>0&&item.id.length<=100
-      &&typeof item.symbol==="string"&&item.symbol.trim().length>0&&item.symbol.length<=15
+      &&typeof item.symbol==="string"&&/^[A-Za-z0-9._-]{1,15}$/.test(item.symbol)
       &&typeof item.name==="string"&&item.name.trim().length>0&&item.name.length<=70
       &&CURRENCIES.includes(item.currency)
-      &&Number.isFinite(Number(item.qty))&&Number(item.qty)>0&&Number(item.qty)<=MAX_SHARES
-      &&Number.isFinite(Number(item.cost))&&Number(item.cost)>=0&&Number(item.cost)<=MAX_PRICE
-      &&Number.isFinite(Number(item.current))&&Number(item.current)>=0&&Number(item.current)<=MAX_PRICE);
+      &&isNumeric(item.qty)&&Number(item.qty)>0&&Number(item.qty)<=MAX_SHARES
+      &&isNumeric(item.cost)&&Number(item.cost)>=0&&Number(item.cost)<=MAX_PRICE
+      &&isNumeric(item.current)&&Number(item.current)>=0&&Number(item.current)<=MAX_PRICE);
   }
   function rate(currency,rates){
     if(currency==="USD")return 1;
@@ -85,6 +87,7 @@
     return {total:amount,contributed,growth:amount-contributed,months};
   }
   function csvCell(value){
+    if(typeof value==="number"&&Number.isFinite(value))return '"' +String(value)+'"';
     let cell=String(value??"");
     // Stop spreadsheet formula execution even with whitespace/control characters before = + - @.
     // Numeric negative values are still text-safe CSV cells when prefixed.
