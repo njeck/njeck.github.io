@@ -1,75 +1,75 @@
 # AfriYield — African Investment Learning Lab
 
-**Status:** functional, static web MVP · **Not a live brokerage or market-data product**
+**Project status:** Phase 2 frontend committed. This is an **educational prototype**, not a licensed broker, real-time market-data feed or paid production service.
 
-AfriYield is a mobile-friendly tool to help people learn about share investing, explore investment scenarios, and keep a simple personal portfolio in their browser. The prototype is inspired by the experience of buying 440 Dangote Refinery IPO shares, but is useful for other companies and markets too.
+## Public application
 
-## What works in this version
+**Website:** https://njeck.github.io/afriyield/
 
-- **Overview dashboard:** cost basis, estimated market value, unrealized gain/loss, USD equivalent.
-- **Portfolio:** add, edit, remove, and export up to 100 holdings as CSV.
-- **Multiple currencies:** NGN, XAF, USD, GHS, and KES; editable, explicitly **manual** FX assumptions.
-- **Equity & dividend calculator:** hypothetical stock prices, dividend amount, withholding tax and scenarios.
-- **Compound-growth explorer:** lump sum, monthly contributions, years and hypothetical annual return.
-- **Learning center:** six introductory lessons and a short interactive quiz.
-- **Local-only storage:** no registration, no broker integration, no server-side storage; holdings stay in the current browser unless exported.
+**Source:** https://github.com/njeck/njeck.github.io/tree/main/afriyield
 
-The initial Dangote holding of 440 shares at ₦525 is an **editable learning sample**, not a verified brokerage balance. The default reference price and calculator figures are **hypothetical**, not live NGX quotes, and default FX rates are **illustrative inputs** rather than verified current rates.
+AfriYield helps African investors practice share valuation, dividend estimations, exchange-rate conversions and longer-term planning without providing investment recommendations.
 
-## Open the app
+## Working features
 
-Open [index.html](./index.html) in your browser, or serve the folder with any static HTTP server:
+- Bilingual English/French interface, with a language switcher on the main toolbar.
+- Responsive dashboard with manually calculated holdings summaries.
+- Portfolio management: add/edit/remove up to 100 positions and export CSV.
+- Share-value, profit/loss, hypothetical dividend and withholding-tax calculators.
+- Editable, **manual** FX assumptions for NGN, XAF, USD, GHS and KES.
+- Long-term savings growth scenario calculator.
+- Six short lessons, an investment risk explanation and a quiz.
+- Sample Dangote 440-share holding: **illustrative only, not confirmed brokerage holdings**.
 
-\`\`\`bash
-cd afriyield
-python3 -m http.server 8000
-# Open http://localhost:8000
-\`\`\`
+## Account registration — implementation complete, activation pending
 
-The web app is a **single standalone HTML file** with no package installation or API keys required.
+Registration, email/password sign-in, email verification, sign-out and opt-in per-account portfolio backup/restore are implemented with Supabase Auth and PostgreSQL Row-Level Security design.
 
-### GitHub Pages
+**However registration is disabled until the owner configures the Supabase project.** The public site will not accept a password until the provider is connected. See [PHASE2_SETUP.md](PHASE2_SETUP.md) for exact activation instructions and [supabase-schema.sql](supabase-schema.sql) for the required security policies.
 
-This prototype is in the \`afriyield/\` folder of the existing \`njeck/njeck.github.io\` repository, without changing its root homepage. **If** GitHub Pages serves \`main\` from the repository root, the public URL will be:
+Accounts are optional for the free calculators. Guest holdings are stored on the user's browser only. After the backend is configured, authenticated users can explicitly save their portfolio to their account and load it back with confirmation. This is not automatic two-way synchronization.
 
-\`https://njeck.github.io/afriyield/\`
+### Architecture
 
-If the URL does not work, confirm the Pages source in **Repository Settings → Pages**, set branch to \`main\` and folder to \`/(root)\`, then allow the site to publish. The repository has not independently verified Pages availability.
+- `index.html`: dashboard and calculator code.
+- `phase2.css`: mobile-friendly presentation.
+- `i18n.js`: local English/French text translations.
+- `auth.js`: optional Supabase JS SDK auth integration and opt-in cloud backup.
+- `config.js`: safe **public-only** endpoint/key configuration. No secrets are committed.
+- `supabase-schema.sql`: per-user RLS policies and an atomic portfolio save function.
+- `PHASE2_SETUP.md`: activation, privacy and security checks.
 
-## How calculations work
+## Local preview
 
-- **Cost basis:** shares × purchase price.
-- **Reference portfolio value:** shares × user-entered reference price.
-- **Unrealized P/L:** reference value − cost basis, excluding fees and taxes.
-- **Illustrative net dividend:** shares × assumed dividend/share × (1 − entered withholding rate).
-- **Currency conversion:** amount / manually entered currency-per-USD rate × target currency-per-USD rate.
-- **Compounding:** monthly growth inferred from a hypothetical annual rate and monthly end-of-period contributions.
+Download the folder or clone the repository, then run a static server from the repository root:
 
-The app deliberately does not make automatic claims about whether an IPO application was allocated, shares were credited, or dividends are approved or payable.
+    python3 -m http.server 8000
 
-## Privacy, security & limitations
+Open http://localhost:8000/afriyield/ . No package installation or API keys are required for guest calculators.
 
-- No passwords, bank details, CSCS information or broker login should be entered.
-- Data is stored in your browser's \`localStorage\`; it does not synchronize across devices.
-- CSV is your export/backup mechanism. Clearing site storage will remove holdings.
-- Values depend on **user inputs**, which may be incorrect or stale.
-- No real-time prices, data provider, paid subscriptions, accounts, notifications, broker trading, dividend-credit confirmation, tax residency determination, or production monitoring are included.
-- This platform is for general education. It does not offer personalized investment recommendations or financial services.
+## Formula notes
 
-## From prototype to sellable product
+- Cost basis: units × buy price.
+- Reference portfolio value: units × user-entered reference price.
+- Unrealized gain/loss: portfolio value − cost basis, excluding fees and tax.
+- Illustrative net dividend: units × assumed dividend per unit × (1 − assumed tax rate).
+- Currency conversion: local currency amount divided by manually entered units-per-USD rate, then multiplied by target units-per-USD rate.
+- Savings growth: monthly compounding of an assumed annual return plus end-of-month contributions.
 
-1. **Market validation:** test calculators and lessons with Cameroon/Nigeria users; confirm demand and language requirements (English/French).
-2. **Licensed data:** select an authorized NGX/other-market data provider, record timestamps, explain delayed vs real-time quotes, and handle outages.
-3. **User service:** secure authentication, per-user portfolio storage, encrypted transport, backups, privacy policy and retention settings.
-4. **Monetization:** introduce free educational features and paid plans only after reliable data, payments and user support exist.
-5. **Compliance review:** evaluate applicable financial promotion, data protection, consumer rights, AML/KYC (if handling funds), tax, and market-data licensing requirements before charging customers.
-6. **Quality:** add automated tests, accessibility checks, vulnerability scanning, release process and analytics with consent.
+Prices, dividends, taxes and FX rates are **user assumptions**, not live market feeds or guaranteed results.
 
-## Intellectual property
+## Before selling subscriptions
 
-No open-source license has been granted in this folder. All rights reserved by the repository owner unless a license is explicitly added. Note that the code lives in a **public** GitHub repository and can be viewed publicly; for proprietary features, use a dedicated **private** repository and properly separate frontend code from server-side secrets or licensed-data access.
+1. Activate email-verified accounts and complete cross-user isolation testing.
+2. Implement user privacy controls, account deletion, password recovery and support.
+3. Arrange correctly licensed stock and FX price data, with timestamps and outage handling.
+4. Perform security review, accessibility testing and regulatory/legal evaluation in each target country.
+5. Integrate a lawful payment provider, billing, refund and tax handling.
 
----
+**Security:** Never commit a database password, Supabase service role/secret key, SMTP secret, provider API key or payment secret to this public repository. Public publishable/anon keys are intended for browser clients; all privileged actions must be enforced by the backend.
 
-**Project name:** AfriYield (working name; not a verified trademark).  
-**Maintainer:** GitHub [@njeck](https://github.com/njeck)
+## IP and branding
+
+No open-source license is granted. All rights reserved by the repository owner. Code in this public repository is visible to everyone; proprietary backend work should be maintained privately. **AfriYield is a provisional product name** and requires trademark/brand clearance before commercial launch.
+
+Maintainer: GitHub [@njeck](https://github.com/njeck).
