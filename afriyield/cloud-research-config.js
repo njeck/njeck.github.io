@@ -1,0 +1,2 @@
+/* Public settings ONLY. No secrets, no model key, no service-role key. The existing public Pages origin is deliberately blocked. Configure a separate staging origin and HTTPS API after authentication and database tests pass. */
+window.AFRIYIELD_CLOUD_RESEARCH={mode:"disabled",siteOrigin:"",apiOrigin:""};

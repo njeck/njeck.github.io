@@ -144,6 +144,7 @@
     "An educational prototype":"Un prototype pédagogique",
     "Market intelligence ↗":"Analyse des marchés ↗",
     "Research assistant ↗":"Assistant de recherche ↗",
+    "Cloud research ↗":"Recherche cloud ↗",
     "Plans & pricing ↗":"Offres et tarifs ↗",
     "Powered by Kallen Meridian Labs":"Propulsé par Kallen Meridian Labs",
     "POWERED BY KALLEN MERIDIAN LABS":"PROPULSÉ PAR KALLEN MERIDIAN LABS",

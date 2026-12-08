@@ -91,3 +91,7 @@ Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing 
 ## Research assistant preview
 
 [Research assistant](https://njeck.github.io/afriyield/assistant.html) provides bilingual evidence cards, financial statement margin calculations and a controlled import/export contract for optional AI selections. See [AI_RESEARCH_WORKFLOW.md](AI_RESEARCH_WORKFLOW.md). No live model is connected.
+
+## Secure backend integration preview
+
+[Cloud Research](https://njeck.github.io/afriyield/cloud-research.html) contains the disabled-by-default staging client. The separate private backend package must be deployed and verified before it is activated. See [SECURE_PLATFORM_INTEGRATION.md](SECURE_PLATFORM_INTEGRATION.md).
