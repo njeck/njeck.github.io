@@ -1,0 +1,16 @@
+"use strict";
+const E=require("./research-core.js");
+function tests(E){
+ const as="2026-12-08",d=()=>E.demo(as),i=x=>x.instruments[0];let count=0;
+ const ok=(x,n)=>{if(!x)throw Error("Failed "+n);count++},bad=(f,n)=>{let e=false;try{f()}catch{e=true}ok(e,n)};
+ let x=d(),p=E.history(x,i(x),as)[0];ok(p.value===550000000n,"exact decimal");ok(E.movement(x,i(x),p,as).percent===10,"previous session");ok(E.threshold(x,x.watch[0],as)==="threshold met (preview only)","threshold");ok(E.conversion("1000",E.fxQuote(x,"XAF","USD",as))===150n,"FX precision and direction");ok(E.fxQuote(x,"USD","XAF",as).value===null,"no invented inverse");ok(E.fxQuote(x,"XAF","USD","2026-12-16").status==="stale","stale FX");
+ x.sessions.pop();ok(E.movement(x,i(x),E.history(x,i(x),as)[0],as).percent===null,"calendar required");ok(E.threshold(x,x.watch[0],as).startsWith("waiting"),"calendar suppresses alert");
+ x=d();x.prices.push({...x.prices[1],id:"extra",price:"551"});ok(E.history(x,i(x),as)[0].status==="price-conflict","price conflict");ok(E.history(x,i(x),as)[0].value===null,"conflicting value suppressed");
+ x=d();x.sessions.push({...x.sessions[1],id:"extra",status:"closed"});ok(E.history(x,i(x),as)[0].status==="calendar-conflict","calendar conflict");x=d();x.fx.push({...x.fx[0],id:"extra",rate:"0.002"});ok(E.fxQuote(x,"XAF","USD",as).status==="conflict","FX conflict");
+ x=d();x.notices.push({...x.notices[0],id:"extra",revision:2,status:"withdrawn",amount:""});x=E.normalize(x,as);ok(E.latestNotices(x,i(x),as)[0].status==="withdrawn","notice revision");bad(()=>E.normalize({...x,notices:[...x.notices,{...x.notices[1],id:"more"}]},as),"duplicate revision");
+ x=d();bad(()=>E.normalize({...x,prices:[{...x.prices[0],date:"2026-12-09"}]},as),"future quote");bad(()=>E.normalize({...x,prices:[{...x.prices[0],price:"1e3"}]},as),"invalid decimal");bad(()=>E.normalize({...x,prices:[{...x.prices[0],source:"javascript:alert(1)"}]},as),"unsafe URL");bad(()=>E.normalize({...x,prices:[{...x.prices[0],rights:"unknown"}]},as),"rights required");bad(()=>E.normalize({...x,instruments:[...x.instruments,{...i(x),id:"extra"}]},as),"duplicate ticker");bad(()=>E.normalize({...x,prices:[{...x.prices[0],instrumentId:"other"}]},as),"unknown instrument");bad(()=>E.normalize({...x,fx:[{...x.fx[0],rate:"0"}]},as),"zero rate");
+ const r=[{date:"2026-12-07",close:580.2,source:"https://example.com/quote",fx:1387.14,fxdate:"2026-12-07",fxtype:"CBN central rate",fxsource:"https://example.com/fx"}];
+ let y=E.addMonitor(r,E.empty(),as);ok(y.added===2&&y.data.prices[0].price==="580.2"&&y.data.fx[0].base==="USD","monitor import");ok(E.addMonitor(r,y.data,as).added===0,"idempotent import");ok(E.history(y.data,y.data.instruments[0],as)[0].session==="unknown","no fabricated session");ok(E.addMonitor([{...r[0],close:581}],y.data,as).data.prices.length===2,"preserve contradictory import");bad(()=>E.addMonitor([{...r[0],close:0}],E.empty(),as),"malformed import");
+ ok(E.display(123456789n)==="123.456789","display");return count
+}
+console.log(tests(E)+" market intelligence assertions passed");
