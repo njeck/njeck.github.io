@@ -27,9 +27,10 @@ function makeAssistant(E){
   const profit=/^0(?:\.0{1,2})?$/.test(digits)?0n:E.dec(digits,"net profit",2)*(signed?-1n:1n);
   const status=raw.audit;if(!["audited","unaudited","unknown"].includes(status))fail("Invalid audit status");
   const margin=(profit*10000n+(profit>=0n?revenue/2n:-(revenue/2n)))/revenue;
-  const currency=i.currency, money=n=>currency+" "+E.display(n);
+  const unit=raw.unit||"units";if(!["units","thousands","millions","billions"].includes(unit))fail("Invalid reporting scale");
+  const currency=i.currency, money=n=>currency+" "+E.display(n)+(unit==="units"?"":" ("+unit+")");
   const amount=money(revenue),net=money(profit),mar=E.display(margin,2)+"%";
-  return fact("F-statement","statements",pick("Recorded financial results","Résultats financiers saisis"),pick("Period ended "+d+"; publication "+pub+"; "+status+" (user-recorded). Revenue: "+amount+". Net profit: "+net+". Calculated net margin: "+mar+". Values are user-entered full currency units; independently reconcile with the filing.","Période close le "+d+" ; publication "+pub+" ; statut "+({audited:"audité",unaudited:"non audité",unknown:"inconnu"}[status])+" (saisi). Chiffre d’affaires : "+amount+". Résultat net : "+net+". Marge nette calculée : "+mar+". Montants saisis en unités monétaires entières ; rapprocher du document officiel."),[{label:txt(raw.provider,"publisher",80),url:safeUrl(raw.source),date:pub}],"calculation")
+  return fact("F-statement","statements",pick("Recorded financial results","Résultats financiers saisis"),pick("Period ended "+d+"; publication "+pub+"; "+status+" (user-recorded). Revenue: "+amount+". Net profit: "+net+". Calculated net margin: "+mar+". Figures use the same stated reporting scale; independently reconcile with the filing.","Période close le "+d+" ; publication "+pub+" ; statut "+({audited:"audité",unaudited:"non audité",unknown:"inconnu"}[status])+" (saisi). Chiffre d’affaires : "+amount+". Résultat net : "+net+". Marge nette calculée : "+mar+". Montants exprimés selon la même échelle déclarée ; rapprocher du document officiel."),[{label:txt(raw.provider,"publisher",80),url:safeUrl(raw.source),date:pub}],"calculation")
  }
  function create(data,instrumentId,as,rawStatement=null){
   const d=E.normalize(data,as),i=d.instruments.find(x=>x.id===instrumentId),out=glossary();
@@ -55,7 +56,7 @@ function makeAssistant(E){
  }
  function plan(cards,topic){
   if(!topics.includes(topic))fail("Unsupported topic");
-  const chosen=cards.filter(c=>c.topic===topic);if(topic==="overview"){const add=cards.filter(c=>["F-price","F-move","F-no-statement"].includes(c.id));chosen.push(...add)}return [...new Set(chosen.map(c=>c.id))].slice(0,10)
+  const chosen=cards.filter(c=>c.topic===topic);if(topic==="overview"){const add=cards.filter(c=>["F-price","F-move","F-no-statement"].includes(c.id));chosen.push(...add)}return [...new Set((chosen.length?chosen:cards.filter(c=>c.type==="lesson")).map(c=>c.id))].slice(0,10)
  }
  function checkPlan(raw,packet){if(!raw||raw.version!==1||raw.packetId!==packet.packetId||!Array.isArray(raw.selectedIds)||raw.selectedIds.length<1||raw.selectedIds.length>10||new Set(raw.selectedIds).size!==raw.selectedIds.length||!raw.selectedIds.every(id=>packet.cards.some(c=>c.id===id)))fail("AI selection does not match the current evidence packet");return raw.selectedIds}
  function packet(context,topic,language,question,id,as){

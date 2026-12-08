@@ -87,3 +87,7 @@ Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing 
 ## Market intelligence preview
 
 [Market intelligence](https://njeck.github.io/afriyield/research.html) adds a session-only multi-exchange directory, source-linked price history, FX conversion, corporate notice revisions and threshold previews. See [MARKET_INTELLIGENCE.md](MARKET_INTELLIGENCE.md). No live feeds or automatic notifications.
+
+## Research assistant preview
+
+[Research assistant](https://njeck.github.io/afriyield/assistant.html) provides bilingual evidence cards, financial statement margin calculations and a controlled import/export contract for optional AI selections. See [AI_RESEARCH_WORKFLOW.md](AI_RESEARCH_WORKFLOW.md). No live model is connected.
