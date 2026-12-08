@@ -79,3 +79,7 @@ Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing 
 ## Commercial preview
 
 [Plans and pricing](https://njeck.github.io/afriyield/pricing.html) presents the proposed prepaid access model. No live checkout or paid access is activated. See [COMMERCIAL_PREVIEW.md](COMMERCIAL_PREVIEW.md).
+
+## Portfolio intelligence preview
+
+[Portfolio intelligence](https://njeck.github.io/afriyield/ledger.html) adds a session-only, manually recorded transaction ledger and source-aware valuation. See [FINANCIAL_ENGINE.md](FINANCIAL_ENGINE.md) for scope, assumptions and the next data-model milestone.
