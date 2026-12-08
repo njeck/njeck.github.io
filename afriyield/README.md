@@ -75,3 +75,7 @@ Prices, dividends, taxes and FX rates are **user assumptions**, not live market 
 No open-source license is granted. All rights reserved by the repository owner. Code in this public repository is visible to everyone; proprietary backend work should be maintained privately. **AfriYield is a provisional product name** and requires trademark/brand clearance before commercial launch.
 
 Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing intellectual property rights are unchanged.
+
+## Commercial preview
+
+[Plans and pricing](https://njeck.github.io/afriyield/pricing.html) presents the proposed prepaid access model. No live checkout or paid access is activated. See [COMMERCIAL_PREVIEW.md](COMMERCIAL_PREVIEW.md).

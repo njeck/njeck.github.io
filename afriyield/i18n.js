@@ -142,6 +142,7 @@
     "A ₦75 loss per share":"Une perte de ₦75 par action",
     "Check answer":"Vérifier",
     "An educational prototype":"Un prototype pédagogique",
+    "Plans & pricing ↗":"Offres et tarifs ↗",
     "Powered by Kallen Meridian Labs":"Propulsé par Kallen Meridian Labs",
     "POWERED BY KALLEN MERIDIAN LABS":"PROPULSÉ PAR KALLEN MERIDIAN LABS",
     "Not a broker · No live prices · No investment advice":"Pas un courtier · Pas de cours en direct · Pas de conseil financier",

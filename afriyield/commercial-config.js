@@ -1,0 +1,2 @@
+/* Public configuration only. Leave disabled until the isolated test database, authentication and payment backend are configured. Never paste secrets. */
+window.AFRIYIELD_BILLING_CONFIG={mode:"preview",apiBase:""};
