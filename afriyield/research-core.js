@@ -6,7 +6,6 @@ function makeResearch(){
  const day=(x,n="date")=>{str(x,n,/^\d{4}-\d{2}-\d{2}$/);if(x<"1900-01-01"||x>"2100-12-31"||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)fail("Invalid "+n);return x};
  const past=(x,as)=>{day(x);if(x>as)fail("Observation cannot be in the future");return x};
  const url=(x,required=true)=>{if(!x&&!required)return "";return str(x,"source HTTPS URL",/^https:\/\/[a-z0-9](?:[a-z0-9.-]{0,250})\.[a-z]{2,}(?:[/?#][^\s\\\u0000-\u001f\u007f]{0,1500})?$/i)};
- const decimal=(x,n="value",digits=6)=>{if(typeof x!=="string"||!new RegExp("^(?:0|[1-9]\\\\d{0,11})(?:\\\\.\\\\d{1,"+digits+"})?$".replace(/\\\\/g,"\\" )).test(x))fail("Invalid "+n);const [a,c=""]=x.split(".");let v=BigInt(a)*1000000n+BigInt((c+"000000").slice(0,6));if(v<=0n)fail(n+" must be positive");return v};
  function dec(x,n="value",digits=6){str(x,n,/^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/);if((x.split(".")[1]||"").length>digits)fail(n+" has too many decimals");const [a,c=""]=x.split(".");const v=BigInt(a)*1000000n+BigInt((c+"000000").slice(0,6));if(v<=0n)fail(n+" must be positive");return v}
  const normalizeDec=(x,n,d=6)=>(dec(x,n,d),x);
  const source=(r,mandatory=true)=>({provider:name(r.provider,"provider",80),source:url(r.source,mandatory),rights:one(r.rights,["personal-permitted","fictional-demo"],"use permission")});
@@ -26,6 +25,7 @@ function makeResearch(){
   })}
   const seenRev=new Set(),groups=new Map();for(const n of out.notices){const g=n.instrumentId+"|"+n.noticeKey,kr=g+"|"+n.revision;if(seenRev.has(kr))fail("Duplicate notice revision");seenRev.add(kr);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(n)}
   for(const list of groups.values()){list.sort((a,b)=>a.revision-b.revision);for(let i=1;i<list.length;i++){if(list[i].date<list[i-1].date||list[i].type!==list[0].type)fail("Notice revision chronology or type conflict")}}
+  const permissions=new Set([...out.sessions,...out.prices,...out.fx,...out.notices].map(r=>r.rights));if(permissions.size>1)fail("Clear fictional demo before importing or adding personal observations");
   return out
  }
  function session(data,exchange,date){const rows=data.sessions.filter(r=>r.exchange===exchange&&r.date===date);const v=new Set(rows.map(r=>r.status));return {status:!rows.length?"unknown":v.size>1?"conflict":rows[0].status,rows}}
@@ -50,6 +50,7 @@ function makeResearch(){
   return {status:rows[0].rateType==="manual"?"manual":"source-reported",value:dec(rows[0].rate),date,rows}
  }
  function conversion(amount,fx){const a=dec(amount,"amount",2);if(fx.value===null)return null;return (a*fx.value+5000000000n)/10000000000n}
+ function inverseConversion(amount,fx){const a=dec(amount,"amount",2);if(fx.value===null)return null;return (a*100n+fx.value/2n)/fx.value}
  function latestNotices(data,i,as){const m=new Map();for(const n of data.notices.filter(n=>n.instrumentId===i.id&&n.date<=as)){const old=m.get(n.noticeKey);if(!old||n.revision>old.revision)m.set(n.noticeKey,n)}return [...m.values()].sort((a,b)=>b.date.localeCompare(a.date))}
  function threshold(data,w,as){const i=data.instruments.find(x=>x.id===w.instrumentId);if(!i)return "unavailable";const p=history(data,i,as)[0];if(!p||p.value===null||p.status!=="source-reported"||p.session!=="open"||days(as,p.date)>3)return "waiting for recent unambiguous sourced close and recorded open session";const target=dec(w.threshold);return (w.direction==="at-or-above"?p.value>=target:p.value<=target)?"threshold met (preview only)":"threshold not met"}
  function display(v,scale=6){if(v===null||v===undefined)return "Unavailable";const unit=10n**BigInt(scale),a=v<0n?-v:v,frac=(a%unit).toString().padStart(scale,"0").replace(/0+$/,"");return (v<0n?"-":"")+(a/unit).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")+(frac?"."+frac:"")}
@@ -64,7 +65,7 @@ function makeResearch(){
   }
   return {data:normalize(next,as),added}
  }
- return {EX,CC,empty,normalize,session,history,movement,fxQuote,conversion,latestNotices,threshold,display,dec,demo,addMonitor}
+ return {EX,CC,empty,normalize,session,history,movement,fxQuote,conversion,inverseConversion,latestNotices,threshold,display,dec,demo,addMonitor}
 }
 const AfriYieldResearch=makeResearch();
 if(typeof module==="object"&&module.exports)module.exports=AfriYieldResearch;

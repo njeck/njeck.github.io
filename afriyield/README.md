@@ -83,3 +83,7 @@ Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing 
 ## Portfolio intelligence preview
 
 [Portfolio intelligence](https://njeck.github.io/afriyield/ledger.html) adds a session-only, manually recorded transaction ledger and source-aware valuation. See [FINANCIAL_ENGINE.md](FINANCIAL_ENGINE.md) for scope, assumptions and the next data-model milestone.
+
+## Market intelligence preview
+
+[Market intelligence](https://njeck.github.io/afriyield/research.html) adds a session-only multi-exchange directory, source-linked price history, FX conversion, corporate notice revisions and threshold previews. See [MARKET_INTELLIGENCE.md](MARKET_INTELLIGENCE.md). No live feeds or automatic notifications.
