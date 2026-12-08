@@ -4,6 +4,22 @@
   var KEY = "afriyield.language.v1";
   var LANGS = ["en", "fr"];
   var dictionary = {
+    "Forgot password?":"Mot de passe oublié ?",
+    "New password":"Nouveau mot de passe",
+    "Update password":"Modifier le mot de passe",
+    "Enter a new password to complete your account recovery.":"Saisissez un nouveau mot de passe pour finaliser la récupération du compte.",
+    "Enter your email address first.":"Saisissez d’abord votre adresse e-mail.",
+    "If an account exists, a password reset link will be sent.":"Si le compte existe, un lien de réinitialisation sera envoyé.",
+    "Password reset request failed.":"La demande de réinitialisation a échoué.",
+    "Password updated. You can now continue.":"Le mot de passe a été modifié. Vous pouvez continuer.",
+    "Password update failed.":"La modification du mot de passe a échoué.",
+    "Signed-in portfolios are stored separately on this browser. Choose Save/Load to back up or restore your account portfolio. There is no automatic sync.":"Les portefeuilles des comptes sont séparés dans ce navigateur. Utilisez Enregistrer/Charger pour sauvegarder ou restaurer. Il n’y a pas de synchronisation automatique.",
+    "Save portfolio to account":"Sauvegarder dans le compte",
+    "Load saved portfolio":"Charger le portefeuille sauvegardé",
+    "Saved ":"Enregistré : ",
+    " holdings to your account.":" placements dans votre compte.",
+    "Loaded ":"Chargé : ",
+    " holdings from your account.":" placements depuis votre compte.",
     "INVESTMENT LAB":"LABORATOIRE FINANCIER",
     "Workspace":"Espace de travail",
     "Overview":"Vue d’ensemble",

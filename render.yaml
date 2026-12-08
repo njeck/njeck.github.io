@@ -1,0 +1,17 @@
+# AfriYield API preview infrastructure.
+# This Blueprint does not create a Supabase project or database.
+services:
+  - type: web
+    name: afriyield-api
+    runtime: node
+    plan: free
+    rootDir: afriyield-api
+    buildCommand: echo "No dependencies to install"
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://njeck.github.io

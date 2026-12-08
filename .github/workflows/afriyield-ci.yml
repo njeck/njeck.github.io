@@ -1,0 +1,35 @@
+name: AfriYield secure checks
+on:
+  push:
+    paths:
+      - "afriyield/**"
+      - "afriyield-api/**"
+      - "render.yaml"
+      - ".github/workflows/afriyield-ci.yml"
+  pull_request:
+    paths:
+      - "afriyield/**"
+      - "afriyield-api/**"
+      - "render.yaml"
+      - ".github/workflows/afriyield-ci.yml"
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Financial math, API and static-security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify JavaScript syntax
+        run: |
+          node --check afriyield/financial.js
+          node --check afriyield/app.js
+          node --check afriyield/auth.js
+          node --check afriyield/i18n.js
+          node --check afriyield-api/server.mjs
+      - name: Run financial, backend and safety tests
+        run: node --test afriyield/tests/*.test.cjs afriyield-api/tests/*.test.mjs
