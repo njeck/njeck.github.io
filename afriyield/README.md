@@ -1,6 +1,6 @@
 # AfriYield — African Investment Learning Lab
 
-**Powered by Kallen** — working publisher brand for this independent project. Kallen is a provisional brand, not a claim of incorporation or registered trademark. MC Security SARL is not identified as the owner; any sponsorship attribution requires a documented agreement.
+**Powered by Kallen Meridian Labs** — working publisher brand for this independent project. Kallen Meridian Labs is a provisional brand, not a claim of incorporation or registered trademark. MC Security SARL is not identified as the owner; any sponsorship attribution requires a documented agreement.
 
 **Project status:** Phase 2 frontend committed. This is an **educational prototype**, not a licensed broker, real-time market-data feed or paid production service.
 
@@ -74,4 +74,4 @@ Prices, dividends, taxes and FX rates are **user assumptions**, not live market 
 
 No open-source license is granted. All rights reserved by the repository owner. Code in this public repository is visible to everyone; proprietary backend work should be maintained privately. **AfriYield is a provisional product name** and requires trademark/brand clearance before commercial launch.
 
-Publisher branding: **Kallen**. Repository ownership and existing intellectual property rights are unchanged.
+Publisher branding: **Kallen Meridian Labs**. Repository ownership and existing intellectual property rights are unchanged.

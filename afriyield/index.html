@@ -22,7 +22,7 @@
 <body>
 <div class="app">
   <aside class="sidebar" aria-label="Main navigation">
-    <a class="brand" href="#overview" data-nav="overview" aria-label="AfriYield home"><span class="mark">A</span><span><strong>AfriYield</strong><span>POWERED BY KALLEN</span></span></a>
+    <a class="brand" href="#overview" data-nav="overview" aria-label="AfriYield home"><span class="mark">A</span><span><strong>AfriYield</strong><span>POWERED BY KALLEN MERIDIAN LABS</span></span></a>
     <nav class="nav" aria-label="Sections">
       <div class="nav-label">Workspace</div>
       <button class="active" type="button" data-nav="overview"><span class="nav-icon">◫</span><span class="nav-text">Overview</span></button>
@@ -134,7 +134,7 @@
       </div>
       <div class="panel" style="margin-top:17px"><div class="panel-header"><div><h3>Quick knowledge check</h3><span class="small muted">Choose the correct answer to test yourself.</span></div><span class="pill">1 question</span></div><p><strong>If a share you bought at ₦525 now has a market reference price of ₦600, what is the difference before fees?</strong></p><form id="quizForm" class="quiz-options"><label><input type="radio" name="quiz" value="a" required> A guaranteed ₦75 cash dividend</label><label><input type="radio" name="quiz" value="b"> A ₦75 unrealized gain per share</label><label><input type="radio" name="quiz" value="c"> A ₦75 loss per share</label><div><button class="btn btn-dark" type="submit">Check answer</button></div></form><div class="quiz-result" id="quizResult" aria-live="polite"></div></div>
     </section>
-    <footer class="footer"><span>© <span id="year"></span> AfriYield · <strong>Powered by Kallen</strong> · <span>An educational prototype</span></span><span>Not a broker · No live prices · No investment advice</span></footer>
+    <footer class="footer"><span>© <span id="year"></span> AfriYield · <strong>Powered by Kallen Meridian Labs</strong> · <span>An educational prototype</span></span><span>Not a broker · No live prices · No investment advice</span></footer>
   </main>
 </div>
 <dialog id="holdingDialog" class="dialog" aria-labelledby="dialogTitle"><form id="holdingForm"><h2 id="dialogTitle">Add holding</h2><p class="small muted">Only enter amounts you are comfortable storing on this device.</p><input id="hId" type="hidden"><div class="form-grid"><div class="field"><label for="hSymbol">Ticker / symbol</label><input id="hSymbol" required maxlength="15" placeholder="DANGREF"></div><div class="field"><label for="hName">Company name</label><input id="hName" required maxlength="70" placeholder="Company"></div><div class="field"><label for="hCurrency">Currency</label><select id="hCurrency"><option>NGN</option><option>XAF</option><option>USD</option><option>GHS</option><option>KES</option></select></div><div class="field"><label for="hQty">Shares owned</label><input id="hQty" type="number" min="0.000001" max="1000000000" step="any" required></div><div class="field"><label for="hCost">Cost per share</label><input id="hCost" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="hCurrent">Reference price per share</label><input id="hCurrent" type="number" min="0" max="1000000000000" step="any" required></div></div><div class="dialog-actions"><button class="btn btn-light" type="button" id="cancelHolding">Cancel</button><button class="btn btn-dark" type="submit">Save holding</button></div></form></dialog>
